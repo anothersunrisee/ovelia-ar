@@ -503,6 +503,9 @@ body.hud-hidden .status-pill {
 .dock-cards-sheet {
   display: contents;
 }
+.console-dock .console-row { order: 1; }
+.dock-controls-sheet { order: 2; }
+.console-dock .deck-strip { order: 3; }
 .sheet-mobile-head {
   display: none;
   align-items: center;
@@ -540,12 +543,15 @@ body.hud-hidden .status-pill {
   flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.mob-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.mob-btn:not(.is-active):hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .mob-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .mob-btn.is-active {
   background: var(--accent);
   color: #FFFFFF;
   border-color: var(--accent);
+}
+.mob-btn.is-active svg circle[fill] {
+  fill: var(--accent);
 }
 .mob-badge {
   font-family: var(--font-mono);
@@ -870,11 +876,11 @@ body.hud-hidden .status-pill {
     font-size: 11px;
   }
 
-  /* Slim single-row floating icon bar at bottom (~56px total height) */
+  /* Slim single-row floating icon bar at bottom (~56px total height, NO transform so child fixed sheets span full viewport) */
   .console-dock {
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
+    left: 10px;
+    right: 10px;
+    margin: 0 auto;
     bottom: max(12px, env(safe-area-inset-bottom));
     width: fit-content;
     max-width: calc(100vw - 20px);
