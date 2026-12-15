@@ -55,16 +55,54 @@
 
     <div class="lab-actions">
       <div class="mode-toggle" role="tablist" aria-label="Mode Pengamatan">
-        <button class="mode-btn active" id="btn-mode-preview" type="button" role="tab" aria-selected="true">3D Lab</button>
-        <button class="mode-btn" id="btn-mode-ar" type="button" role="tab" aria-selected="false">Scan AR</button>
+        <button class="mode-btn active" id="btn-mode-preview" type="button" role="tab" aria-selected="true">
+          <svg class="btn-ico" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 2L15.5 5.75V12.25L9 16L2.5 12.25V5.75L9 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M2.5 5.75L9 9.5L15.5 5.75M9 9.5V16" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <span>3D Lab</span>
+        </button>
+        <button class="mode-btn" id="btn-mode-ar" type="button" role="tab" aria-selected="false">
+          <svg class="btn-ico" width="15" height="15" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 6V3.5C2.5 2.95 2.95 2.5 3.5 2.5H6M12 2.5H14.5C15.05 2.5 15.5 2.95 15.5 3.5V6M15.5 12V14.5C15.5 15.05 15.05 15.5 14.5 15.5H12M6 15.5H3.5C2.95 15.5 2.5 15.05 2.5 14.5V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <span>Scan AR</span>
+        </button>
       </div>
+
       <nav class="tool-links" aria-label="Alat Kartu">
-        <button class="utility-btn" id="btn-open-guide" type="button" title="Panduan Penggunaan">Panduan</button>
         <a class="utility-link" href="./qr.html">Cetak QR</a>
         <a class="utility-link" href="./compiler.html">Target .mind</a>
       </nav>
+
+      <div class="icon-cluster">
+        <button class="icon-btn" id="btn-open-guide" type="button" title="Panduan &amp; Alat" aria-label="Buka Panduan">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.6" />
+            <path d="M7.1 7.1A2 2 0 0 1 11 7.6C11 8.9 9.2 9.2 9.2 10.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="9.2" cy="13.2" r="0.9" fill="currentColor" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-toggle-hud" type="button" title="Sembunyikan Menu (Layar Penuh)" aria-label="Sembunyikan menu kontrol" aria-pressed="false">
+          <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2 9C3.9 5.7 6.3 4.2 9 4.2C11.7 4.2 14.1 5.7 16 9C14.1 12.3 11.7 13.8 9 13.8C6.3 13.8 3.9 12.3 2 9Z" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="9" cy="9" r="2.1" stroke="currentColor" stroke-width="1.5" />
+            <path d="M3.2 14.8L14.8 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
+
+  <!-- Floating Restore Pill when HUD is Hidden -->
+  <button class="restore-hud-btn" id="btn-show-hud" type="button" title="Tampilkan Menu Kontrol" aria-label="Tampilkan menu kontrol">
+    <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M2 9C3.9 5.7 6.3 4.2 9 4.2C11.7 4.2 14.1 5.7 16 9C14.1 12.3 11.7 13.8 9 13.8C6.3 13.8 3.9 12.3 2 9Z" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="9" cy="9" r="2.2" fill="currentColor" />
+    </svg>
+    <span>Menu</span>
+  </button>
 
   <!-- Main Interactive 3D & WebAR Stage -->
   <main class="stage-wrap">
@@ -87,7 +125,7 @@
     <span id="status-text">Memuat spesimen 3D...</span>
   </div>
 
-  <!-- Selected Component Specimen Annotation (unboxed clean margin note) -->
+  <!-- Selected Component Specimen Annotation -->
   <aside class="inspector-card" id="part-drawer" hidden aria-live="polite">
     <div class="insp-head">
       <div>
@@ -102,64 +140,146 @@
   <!-- AR Calibration Sheet -->
   <aside class="ar-adjust-panel" id="ar-adjust-drawer" hidden aria-label="Kalibrasi Posisi AR">
     <div class="adjust-head">
-      <span>Kalibrasi Posisi AR</span>
+      <span>Atur Posisi &amp; Orientasi AR</span>
       <button class="insp-close" id="btn-close-adjust" type="button" aria-label="Tutup kalibrasi AR">×</button>
     </div>
-    <div class="preset-row" role="group" aria-label="Posisi Kartu">
-      <button class="mini-btn preset-btn active" id="btn-preset-desk" type="button">Kartu di Meja</button>
-      <button class="mini-btn preset-btn" id="btn-preset-upright" type="button">Kartu Tegak</button>
+    <div class="preset-row" role="group" aria-label="Orientasi Kartu">
+      <button class="mini-btn preset-btn active" id="btn-preset-desk" type="button">Hadap Kamera (20°)</button>
+      <button class="mini-btn preset-btn" id="btn-preset-upright" type="button">Berdiri di Meja (90°)</button>
     </div>
     <div class="adjust-grid">
       <label><span>Skala</span><strong id="val-ar-scale">1.00×</strong><input id="range-ar-scale" type="range" min="0.45" max="2.20" step="0.05" value="1.00" /></label>
-      <label><span>Kemiringan</span><strong id="val-ar-tilt">0°</strong><input id="range-ar-tilt" type="range" min="-90" max="70" step="2" value="0" /></label>
-      <label><span>Ketinggian</span><strong id="val-ar-lift">+0.00</strong><input id="range-ar-lift" type="range" min="-0.30" max="0.65" step="0.05" value="0.00" /></label>
+      <label><span>Sudut X</span><strong id="val-ar-tilt">+20°</strong><input id="range-ar-tilt" type="range" min="-90" max="90" step="2" value="20" /></label>
+      <label><span>Jarak/Tinggi</span><strong id="val-ar-lift">+0.00</strong><input id="range-ar-lift" type="range" min="-0.30" max="0.65" step="0.05" value="0.00" /></label>
     </div>
     <div class="adjust-actions">
       <button class="mini-btn" id="btn-ar-autospin" type="button">Auto-Putar</button>
-      <button class="mini-btn" id="btn-ar-pin" type="button" disabled><span id="btn-ar-pin-label">Kunci 3D</span></button>
+      <button class="mini-btn" id="btn-ar-pin" type="button" disabled><span id="btn-ar-pin-label">Kunci di Kartu</span></button>
       <button class="mini-btn" id="btn-ar-camera" type="button"><span id="btn-ar-camera-label">Kamera</span></button>
       <button class="mini-btn" id="btn-ar-reset" type="button">Reset AR</button>
     </div>
   </aside>
 
-  <!-- Bottom Editorial Control Ledger -->
-  <section class="console-dock" aria-label="Kontrol Pembongkaran dan Daftar Kartu">
-    <!-- Part selector chips & single-line animation note -->
-    <div class="console-row">
-      <div class="anim-note" id="anim-summary-badge">
-        <span id="anim-summary-text">Animasi aktif</span>
+  <!-- Bottom Editorial Specimen Dock (Desktop inline ledger; Mobile slim icon bar + slide-up sheets) -->
+  <section class="console-dock" id="console-dock" aria-label="Kontrol Pembongkaran dan Daftar Kartu">
+    <!-- Sheet A: Cards & Component Parts (inline on desktop, slide-up popup on mobile) -->
+    <div class="dock-sheet dock-cards-sheet" id="sheet-cards">
+      <div class="sheet-mobile-head">
+        <span>Pilih Kartu &amp; Bagian Komponen</span>
+        <button class="insp-close" id="btn-close-sheet-cards" type="button" aria-label="Tutup daftar kartu">×</button>
       </div>
-      <div class="part-strip" id="part-chips" role="list" aria-label="Bagian Komponen"></div>
-    </div>
-
-    <!-- Teardown Disassembly Scrubber & Switches -->
-    <div class="teardown-bar">
-      <div class="slider-group">
-        <div class="slider-labels">
-          <span class="scrubber-label">Bongkar Lapisan</span>
-          <strong class="scrubber-val" id="val-teardown-pct">0%</strong>
+      <div class="console-row">
+        <div class="anim-note" id="anim-summary-badge">
+          <span id="anim-summary-text">Animasi aktif</span>
         </div>
-        <input id="range-teardown" type="range" min="0" max="100" step="1" value="0" aria-label="Slider Pembongkaran Lapisan 0 hingga 100 persen" />
-        <div class="preset-steps" role="group" aria-label="Preset pembongkaran">
-          <button class="step-chip" data-td="0" type="button">0%</button>
-          <button class="step-chip" data-td="50" type="button">50%</button>
-          <button class="step-chip" data-td="100" type="button">100%</button>
-        </div>
+        <div class="part-strip" id="part-chips" role="list" aria-label="Bagian Komponen"></div>
       </div>
-
-      <div class="switch-group">
-        <button class="switch-btn is-active" id="btn-anim-toggle" type="button" aria-pressed="true">Animasi: ON</button>
-        <button class="switch-btn" id="btn-xray-toggle" type="button" aria-pressed="false">X-Ray Casing</button>
-        <button class="switch-btn preview-only" id="btn-preview-spin" type="button" aria-pressed="false">Putar</button>
-        <button class="switch-btn ar-only" id="btn-ar-adjust" type="button">Atur AR</button>
-        <button class="switch-btn" id="btn-reset-view" type="button">Reset</button>
+      <div class="deck-strip">
+        <div class="card-tabs" id="card-tabs" role="tablist" aria-label="Pilih Kartu Spesimen"></div>
+        <div class="creator-stamp">Novelia Harlinda · NIM 24050530030</div>
       </div>
     </div>
 
-    <!-- 5 Specimen Index Tabs + Creator Colophon -->
-    <div class="deck-strip">
-      <div class="card-tabs" id="card-tabs" role="tablist" aria-label="Pilih Kartu Spesimen"></div>
-      <div class="creator-stamp">Novelia Harlinda · NIM 24050530030</div>
+    <!-- Sheet B: 3D Teardown & View Toggles (inline on desktop, slide-up popup on mobile) -->
+    <div class="dock-sheet dock-controls-sheet" id="sheet-controls">
+      <div class="sheet-mobile-head">
+        <span>Kontrol Lapisan &amp; Tampilan</span>
+        <button class="insp-close" id="btn-close-sheet-controls" type="button" aria-label="Tutup kontrol lapisan">×</button>
+      </div>
+      <div class="teardown-bar">
+        <div class="slider-group">
+          <div class="slider-labels">
+            <span class="scrubber-label">Bongkar Lapisan</span>
+            <strong class="scrubber-val" id="val-teardown-pct">0%</strong>
+          </div>
+          <input id="range-teardown" type="range" min="0" max="100" step="1" value="0" aria-label="Slider Pembongkaran Lapisan 0 hingga 100 persen" />
+          <div class="preset-steps" role="group" aria-label="Preset pembongkaran">
+            <button class="step-chip" data-td="0" type="button">0%</button>
+            <button class="step-chip" data-td="50" type="button">50%</button>
+            <button class="step-chip" data-td="100" type="button">100%</button>
+          </div>
+        </div>
+
+        <div class="switch-group">
+          <button class="switch-btn is-active" id="btn-anim-toggle" type="button" aria-pressed="true">Animasi: ON</button>
+          <button class="switch-btn" id="btn-xray-toggle" type="button" aria-pressed="false">X-Ray Casing</button>
+          <button class="switch-btn preview-only" id="btn-preview-spin" type="button" aria-pressed="false">Putar</button>
+          <button class="switch-btn ar-only" id="btn-ar-adjust" type="button">Atur AR</button>
+          <button class="switch-btn" id="btn-reset-view" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slim Mobile Icon Bar (visible <= 760px only; zero text bloat) -->
+    <div class="mobile-icon-bar" role="toolbar" aria-label="Kontrol Cepat Mobile">
+      <button class="mob-btn" id="btn-mob-cards" type="button" title="Pilih Kartu &amp; Bagian" aria-label="Pilih kartu dan komponen">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="9" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M13.5 5.5H15C15.55 5.5 16 5.95 16 6.5V15C16 15.55 15.55 16 15 16H6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span class="mob-badge" id="mob-card-badge">01</span>
+      </button>
+
+      <button class="mob-btn preview-only" id="btn-mob-controls" type="button" title="Slider Lapisan &amp; Opsi" aria-label="Buka kontrol bongkar lapisan">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M3 5H15M3 9H15M3 13H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="6.5" cy="5" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="11.5" cy="9" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="7.5" cy="13" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+
+      <button class="mob-btn" id="btn-mob-xray" type="button" title="X-Ray Casing" aria-label="Mode tembus pandang X-Ray">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2" />
+          <rect x="6.5" y="6.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+
+      <button class="mob-btn preview-only is-active" id="btn-mob-anim" type="button" title="Animasi Komponen" aria-label="Putar atau jeda animasi">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <polygon points="6,4.5 14,9 6,13.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none" />
+        </svg>
+      </button>
+
+      <button class="mob-btn ar-only mob-btn-pill" id="btn-mob-lock" type="button" disabled title="Kunci 3D di tempat agar kamera bisa berputar" aria-label="Kunci 3D di kartu">
+        <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect x="4" y="8" width="10" height="7.5" rx="1.6" stroke="currentColor" stroke-width="1.6" />
+          <path d="M6.2 8V5.8A2.8 2.8 0 0 1 11.8 5.8V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span id="mob-lock-text">Kunci</span>
+      </button>
+
+      <button class="mob-btn ar-only" id="btn-mob-explode" type="button" title="Bongkar / Rapatkan Lapisan" aria-label="Toggle bongkar lapisan">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M3 5.5L9 2.5L15 5.5L9 8.5L3 5.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M3 9.5L9 12.5L15 9.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M4.5 13L9 15.2L13.5 13" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <button class="mob-btn ar-only" id="btn-mob-camera" type="button" title="Ganti Kamera Depan / Belakang" aria-label="Ganti kamera">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M4.5 7A5.2 5.2 0 0 1 13.2 5.2M13.5 11A5.2 5.2 0 0 1 4.8 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M13.6 2.8V5.6H10.8M4.4 15.2V12.4H7.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button class="mob-btn ar-only" id="btn-mob-ar-adjust" type="button" title="Atur Skala &amp; Sudut AR" aria-label="Buka pengaturan AR">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M3 5H15M3 9H15M3 13H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="6.5" cy="5" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="11.5" cy="9" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="7.5" cy="13" r="1.7" fill="var(--ivory-sheet)" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+
+      <button class="mob-btn" id="btn-mob-reset" type="button" title="Reset Posisi" aria-label="Reset orientasi">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="2.6" stroke="currentColor" stroke-width="1.5" />
+          <path d="M9 2.2V4.6M9 13.4V15.8M2.2 9H4.6M13.4 9H15.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
     </div>
   </section>
 
@@ -168,17 +288,21 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="guide-title">
       <div class="modal-head">
         <div>
-          <h2 id="guide-title">Panduan Pengamatan 3D &amp; WebAR</h2>
+          <h2 id="guide-title">Panduan 3D &amp; WebAR</h2>
           <span class="insp-meta">Spesimen Hardware Smartphone · ovelia.ar</span>
         </div>
         <button class="insp-close" id="btn-close-guide" type="button" aria-label="Tutup panduan">×</button>
       </div>
       <ul class="guide-list">
-        <li><strong>Geser Slider Bongkar Lapisan (0% s.d. 100%):</strong> Pisahkan lapisan kaca, layar, baterai, kamera penstabil, dan kumparan cas tanpa kabel satu per satu.</li>
-        <li><strong>Animasi &amp; Mode Tembus Pandang (X-Ray):</strong> Amati pancaran gelombang magnet cas nirkabel, gerak fokus lensa, serta komponen tersembunyi di bagian dalam.</li>
-        <li><strong>Scan AR Kamera (Mengikuti Kartu):</strong> Buka <em>Scan AR</em> atau pindai QR di balik kartu agar model 3D langsung menempel &amp; mengikuti gerak kartu fisik. Gunakan menu <em>Atur AR</em> atau <em>Kunci 3D</em> bila perlu.</li>
-        <li class="network-note"><strong>Catatan Akses Jaringan (Vercel &amp; Eduroam):</strong> WebAR ini di-deploy mandiri (<em>self-deploy</em>) di Vercel. Wi-Fi kampus <strong>eduroam</strong> memblokir IP Vercel sehingga halaman tidak dapat diakses—gunakan kuota seluler (4G/5G), hotspot HP, atau Wi-Fi di luar eduroam.</li>
+        <li><strong>Geser Putar 360° &amp; Bongkar Lapisan:</strong> Putar objek bebas ke segala arah atau geser slider lapisan untuk melihat bagian dalam iPhone Burgundy.</li>
+        <li><strong>Kunci di Kartu + Putar Kamera:</strong> Di mode Scan AR, tekan <em>Kunci</em> agar objek tetap diam di posisi kartu saat HP digerakkan memutar untuk melihat sisi samping &amp; belakang.</li>
+        <li><strong>Atur Orientasi AR:</strong> Pilih <em>Hadap Kamera (20°)</em> untuk kartu tegak/miring, atau <em>Berdiri di Meja (90°)</em> saat kartu diletakkan mendatar.</li>
+        <li class="network-note"><strong>Catatan Jaringan (Vercel &amp; Eduroam):</strong> WebAR ini di-deploy mandiri (<em>self-deploy</em>) di Vercel. Wi-Fi kampus <strong>eduroam</strong> memblokir IP Vercel—gunakan data seluler, hotspot HP, atau Wi-Fi lain.</li>
       </ul>
+      <div class="modal-util-links">
+        <a class="utility-link" href="./qr.html">Cetak QR Code</a>
+        <a class="utility-link" href="./compiler.html">Target Compiler (.mind)</a>
+      </div>
       <div class="modal-footer">
         <button class="primary-cta" id="btn-start-lab" type="button">Mulai Pengamatan</button>
       </div>
