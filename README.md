@@ -1,6 +1,6 @@
 # ovelia.ar — Flashcard 3D & WebAR Pembelajaran Hardware Smartphone
 
-Media pembelajaran interaktif **5 Kartu Hardware Smartphone** berbasis **Custom WebAR (`MindAR 1.2.5` + `Three.js 0.149.0`)** dan model 3D beranimasi **Blender** (`.glb`) oleh **Novelia Harlinda (NIM `24050530030`)**.
+Media pembelajaran interaktif **5 Kartu Hardware Smartphone** berbasis **Custom WebAR (`MindAR 1.2.5` + `Three.js 0.149.0`)** dan model 3D beranimasi **Blender** (`.glb`) oleh **Novelia Harlinda (NIM `24050530045`)**.
 
 ## Daftar 5 Kartu & Animasi 3D
 

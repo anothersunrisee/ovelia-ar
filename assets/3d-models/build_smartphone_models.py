@@ -802,7 +802,7 @@ def write_manifest():
     manifest = {
         "project": "nove.ar — Hardware Smartphone 3D & WebAR",
         "creator": "Novelia Harlinda",
-        "nim": "24050530030",
+        "nim": "24050530045",
         "models": [
             {"id": "CARD-01", "file": "CARD-01_smartphone.glb", "slug": "smartphone"},
             {"id": "CARD-02", "file": "CARD-02_touchscreen.glb", "slug": "touchscreen"},

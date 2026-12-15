@@ -18,4 +18,4 @@ Dokumen ini menjaga agar desain kartu **Pembelajaran Hardware Smartphone** tetap
 2. **Pure `GROUP`:** Nol nested `FRAME` (`nestedFrameCount === 0`) & nol Auto Layout (`autoLayoutCount === 0`) di dalam kartu `315 × 472 @ 1×`.
 3. **Anti Stat Bar Palsu:** Dilarang memasang bar fiktif (`SPEED 5/5`, `DAMAGE`, `PWR`). Ganti penanda kanan atas dengan **metrik fisik nyata atau jumlah part**, misalnya `05 PARTS` / `QI 15W` / `OIS 3-AXIS`.
 4. **Anti Teks Tertimpa Visual:** Jarak aman *clear zone* di Header, Panel Penjelasan Bawah, Footer, dan QR *quiet zone* (min. 4 modul putih).
-5. **Kredit & QR 1-on-1:** Kartu belakang (`BACK-01`..`BACK-05`) berpasangan 1-on-1 memakai warna aksen yang sama + QR vanity URL pendek (`/smartphone`, `/touchscreen`, `/battery`, `/camera`, `/wireless`) + identitas **`Novelia Harlinda · NIM 24050530030`**.
+5. **Kredit & QR 1-on-1:** Kartu belakang (`BACK-01`..`BACK-05`) berpasangan 1-on-1 memakai warna aksen yang sama + QR vanity URL pendek (`/smartphone`, `/touchscreen`, `/battery`, `/camera`, `/wireless`) + identitas **`Novelia Harlinda · NIM 24050530045`**.

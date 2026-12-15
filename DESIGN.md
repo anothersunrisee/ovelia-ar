@@ -1,7 +1,7 @@
 # DESIGN.md — ovelia.ar Archival Specimen System
 
 ## Identitas Visual
-- **Pembuat:** Novelia Harlinda (`NIM 24050530030`)
+- **Pembuat:** Novelia Harlinda (`NIM 24050530045`)
 - **Nama Proyek:** `ovelia.ar` — Media Pembelajaran Interaktif Hardware Smartphone berbasis WebAR
 - **Karakter Visual:** *Warm Ivory Archival Specimen* (terinspirasi plat ilustrasi botani & *minimalist editorial cards*). Sepenuhnya berbeda dari gaya gelap neon/komik (`faj.ar`).
 - **Design Read:** Educational AR Specimen Deck & Interactive 3D Showcase for Smartphone Hardware, dalam gaya archival minimal hangat, dial `ENERGY 2 / RHYTHM 2 / MOTION 2`.

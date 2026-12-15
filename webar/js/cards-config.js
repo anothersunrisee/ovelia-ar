@@ -1,12 +1,12 @@
 /**
  * Konfigurasi 5 Kartu Flashcard Hardware Smartphone — ovelia.ar
- * Oleh Novelia Harlinda (NIM 24050530030)
+ * Oleh Novelia Harlinda (NIM 24050530045)
  * Vektor explode dalam koordinat glTF (+Y Up, +Z menghadap penonton).
  * arRotX: 0 agar sisi depan model langsung menghadap kamera (+Z MindAR), dipadukan preset tilt (+20° Hadap Kamera / +90° Berdiri di Meja).
  */
 export const CREATOR = {
   name: "Novelia Harlinda",
-  nim: "24050530030",
+  nim: "24050530045",
   brand: "ovelia.ar",
   course: "Pembelajaran Hardware Smartphone",
   defaultDomain: "https://ovelia-ar.vercel.app"

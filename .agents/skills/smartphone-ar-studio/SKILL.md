@@ -62,7 +62,7 @@ Berbeda total dari *Light Studio* `faj.ar`:
 ### Tahap 4 — Persiapan Ilustrasi 2D & Kartu Figma (*Tahap Refine Kartu*)
 1. Siapkan ilustrasi potongan (*cutaway/teardown*) berlatar polos tanpa teks/bingkai AI, bersihkan via [extract_cutout.py](./scripts/extract_cutout.py), lalu cek visual dengan `read_file`.
 2. Bangun 5 Kartu Depan + 5 Kartu Belakang QR unik (`BACK-01`..`05`) di Figma bergaya ***Cleanroom Technical Teardown Breakout*** menggunakan **pure `GROUP`** (`nestedFrameCount === 0`, `autoLayoutCount === 0`) — tanpa full-SVG.
-3. Generate QR tiap *vanity slug* memakai [make_qr_vectors.py](./scripts/make_qr_vectors.py) + kredit (`Novelia Harlinda / NIM 24050530030`).
+3. Generate QR tiap *vanity slug* memakai [make_qr_vectors.py](./scripts/make_qr_vectors.py) + kredit (`Novelia Harlinda / NIM 24050530045`).
 
 ### Tahap 5 — Kompilasi `.mind` & Deploy Vercel
 1. Taruh 5 gambar kartu depan final ke `webar/markers/` -> kompilasi menjadi `webar/markers/targets.mind` lewat `/compiler.html`.
