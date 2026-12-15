@@ -36,6 +36,7 @@ const btnMobExplode = document.getElementById('btn-mob-explode');
 const btnMobCamera = document.getElementById('btn-mob-camera');
 const btnMobArAdjust = document.getElementById('btn-mob-ar-adjust');
 const btnMobReset = document.getElementById('btn-mob-reset');
+const btnArXray = document.getElementById('btn-ar-xray');
 
 const statusBanner = document.getElementById('status-banner');
 const statusText = document.getElementById('status-text');
@@ -164,13 +165,28 @@ const arRigs = new Map();
 
 const gltfLoader = new GLTFLoader();
 
-function showBanner(msg, isOk = false) {
+let bannerHideTimer = null;
+
+function showBanner(msg, isOk = false, autoHideMs = 0) {
+  if (bannerHideTimer) {
+    clearTimeout(bannerHideTimer);
+    bannerHideTimer = null;
+  }
   statusText.textContent = msg;
   statusBanner.classList.toggle('is-ok', isOk);
   statusBanner.hidden = false;
+  if (autoHideMs > 0) {
+    bannerHideTimer = setTimeout(() => {
+      statusBanner.hidden = true;
+    }, autoHideMs);
+  }
 }
 
 function hideBanner() {
+  if (bannerHideTimer) {
+    clearTimeout(bannerHideTimer);
+    bannerHideTimer = null;
+  }
   statusBanner.hidden = true;
 }
 
@@ -225,6 +241,8 @@ function syncXrayUI() {
   btnXrayToggle.textContent = isXrayOn ? 'X-Ray: ON' : 'X-Ray Casing';
   btnMobXray?.classList.toggle('is-active', isXrayOn);
   btnMobXray?.setAttribute('aria-pressed', String(isXrayOn));
+  btnArXray?.classList.toggle('is-active', isXrayOn);
+  btnArXray?.setAttribute('aria-pressed', String(isXrayOn));
   for (const rig of previewRigs.values()) applyXrayToRig(rig);
   for (const rig of arRigs.values()) applyXrayToRig(rig);
 }
@@ -757,9 +775,10 @@ async function pinActiveAR() {
   syncArAdjustUI();
   showBanner(
     imuReady
-      ? `${rig.cardDef.title} terkunci di kartu — putar kamera/HP untuk melihat sisi lain atau seret 360°.`
-      : `${rig.cardDef.title} terkunci di posisi kartu — seret 360° & cubit untuk skala.`,
-    true
+      ? `${rig.cardDef.title} terkunci · Putar HP keliling untuk lihat sisi lain`
+      : `${rig.cardDef.title} terkunci di kartu · Seret bebas 360°`,
+    true,
+    3000
   );
 }
 
@@ -895,7 +914,7 @@ async function startARSession() {
           if (!isArPinned) {
             syncActiveCardUI(idx);
             applyArTransformToRig(rig);
-            showBanner(`${cardDef.title} aktif — tekan Kunci untuk memutar kamera keliling.`, true);
+            showBanner(`${cardDef.title} aktif · Tekan Kunci untuk putar kamera`, true, 2400);
           }
         };
         anchor.onTargetLost = () => {
@@ -972,7 +991,7 @@ async function startARSession() {
     arStarted = true;
     if (!isArPinned && !arCurrentlyTracked) body.classList.add('is-scanning');
     syncArAdjustUI();
-    showBanner(`Kamera aktif · Arahkan ke sisi depan kartu ${CARDS[activeCardIndex].title}`, true);
+    showBanner(`Kamera aktif · Bidik kartu ${CARDS[activeCardIndex].shortName}`, true, 2600);
 
     const arClock = new THREE.Clock();
     const tmpScale = new THREE.Vector3();
@@ -1171,6 +1190,7 @@ btnPresetUpright?.addEventListener('click', () => {
 });
 btnArCamera.addEventListener('click', () => switchARCamera());
 btnArPin.addEventListener('click', () => (isArPinned ? unpinActiveAR() : pinActiveAR()));
+btnArXray?.addEventListener('click', () => btnXrayToggle.click());
 btnArReset.addEventListener('click', () => {
   arUserScale = 1.0;
   arTiltDeg = 20;
