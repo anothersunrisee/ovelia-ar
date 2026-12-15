@@ -636,24 +636,27 @@ function getPreferredCameraIds() {
   let userDeviceId = null;
   let environmentDeviceId = null;
   const realCams = availableVideoDevices.filter(
-    (d) => !/(obs|virtual|snap|broadcast|ndi)/i.test(d.label || '')
+    (d) => d.deviceId && !/(obs|virtual|snap|broadcast|ndi)/i.test(d.label || '')
   );
-  const pool = realCams.length > 0 ? realCams : availableVideoDevices;
+  const pool = realCams.length > 0 ? realCams : availableVideoDevices.filter((d) => Boolean(d.deviceId));
   for (const dev of pool) {
     const label = (dev.label || '').toLowerCase();
-    if (!environmentDeviceId && /(back|rear|environment)/.test(label)) {
+    if (!label) continue;
+    if (!environmentDeviceId && /(back|rear|environment)/.test(label) && !/(wide|macro|depth|tele)/.test(label)) {
       environmentDeviceId = dev.deviceId;
     } else if (!userDeviceId && /(front|user|facetime|integrated|webcam|hd camera|usb)/.test(label)) {
       userDeviceId = dev.deviceId;
     }
   }
-  if (!environmentDeviceId && realCams.length > 0) {
-    environmentDeviceId = realCams[0].deviceId;
+  if (!environmentDeviceId && pool.some((d) => (d.label || '').trim().length > 0) && pool.length === 1) {
+    environmentDeviceId = pool[0].deviceId;
   }
   if (availableVideoDevices.length > 0 && selectedVideoDeviceIdx >= 0) {
     const chosenId = availableVideoDevices[selectedVideoDeviceIdx]?.deviceId;
-    if (arPreferUserCam) userDeviceId = chosenId || userDeviceId;
-    else environmentDeviceId = chosenId || environmentDeviceId;
+    if (chosenId) {
+      if (arPreferUserCam) userDeviceId = chosenId;
+      else environmentDeviceId = chosenId;
+    }
   }
   return { userDeviceId, environmentDeviceId };
 }
@@ -873,7 +876,7 @@ async function startARSession() {
         const gltf = await gltfLoader.loadAsync(cardDef.glb);
         const rig = prepareCardRig(gltf, cardDef, cardDef.arScale);
         const pivotGroup = new THREE.Group();
-        rig.pivotGroup.rotation.set(0, 0, 0);
+        pivotGroup.rotation.set(0, 0, 0);
         rig.root.rotation.set(cardDef.arRotX ?? 0, 0, 0);
         pivotGroup.add(rig.root);
         anchor.group.add(pivotGroup);
@@ -933,7 +936,18 @@ async function startARSession() {
       }
     );
 
-    await mindarThree.start();
+    try {
+      await mindarThree.start();
+    } catch (camErr) {
+      // Fallback retry without explicit deviceId filters in case mobile browser rejected an auxiliary/unnamed camera
+      if (userDeviceId || environmentDeviceId) {
+        mindarThree.userDeviceId = undefined;
+        mindarThree.environmentDeviceId = undefined;
+        await mindarThree.start();
+      } else {
+        throw camErr;
+      }
+    }
     if (nonce !== arBootNonce || currentMode !== 'ar') {
       destroyAR();
       return;
@@ -1019,11 +1033,26 @@ async function startARSession() {
       renderer.render(scene, camera);
     });
   } catch (err) {
-    const errLabel = err?.name || err?.message || 'CameraUnavailable';
+    let realErr = err;
+    if (!err?.name && navigator.mediaDevices?.getUserMedia) {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: arPreferUserCam ? 'user' : 'environment' } });
+        s.getTracks().forEach((t) => t.stop());
+      } catch (probeErr) {
+        realErr = probeErr;
+      }
+    }
+    const errName = realErr?.name || '';
+    const errLabel = errName || realErr?.message || 'CameraUnavailable';
     console.warn(`AR standby (${errLabel}) — switching to 3D Lab fallback.`);
     destroyAR();
-    showBanner(`Kamera tidak tersedia / belum diizinkan — membuka 3D Lab ${CARDS[activeCardIndex].title}.`);
-    switchMode('preview', activeCardIndex);
+    const reasonHint = errName === 'NotAllowedError'
+      ? 'Izin kamera diblokir browser — izinkan akses kamera di ikon gembok/kamera alamat web.'
+      : errName === 'NotReadableError'
+        ? 'Kamera sedang dipakai aplikasi lain — tutup aplikasi kamera lalu coba lagi.'
+        : 'Kamera tidak tersedia / gagal dibuka — membuka 3D Lab.';
+    await switchMode('preview', activeCardIndex);
+    showBanner(`${reasonHint} (${CARDS[activeCardIndex].shortName})`);
   }
 }
 
