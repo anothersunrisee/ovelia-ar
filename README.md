@@ -1,4 +1,4 @@
-# nove.ar — Flashcard 3D & WebAR Pembelajaran Hardware Smartphone
+# ovelia.ar — Flashcard 3D & WebAR Pembelajaran Hardware Smartphone
 
 Media pembelajaran interaktif **5 Kartu Hardware Smartphone** berbasis **Custom WebAR (`MindAR 1.2.5` + `Three.js 0.149.0`)** dan model 3D beranimasi **Blender** (`.glb`) oleh **Novelia Harlinda (NIM `24050530030`)**.
 
@@ -13,8 +13,8 @@ Media pembelajaran interaktif **5 Kartu Hardware Smartphone** berbasis **Custom 
 | `05` | Cas Nirkabel | *Mengisi Daya Tanpa Kabel* | `/wireless` | Medan induksi koil pemancar menembus ponsel Burgundy ke koil penerima | `webar/models/CARD-05_wireless.glb` |
 
 ## Edisi Desain (`Warm Ivory Archival Specimen + Clean Watercolor`)
-- **Kartu Cetak Figma & Ilustrasi Watercolor:** Gaya kertas *Warm Ivory* (`#FAF6EE`) berbingkai tembaga lengkung sudut (`#C4895A`), memadukan ilustrasi *clean watercolor* dengan bahasa Indonesia ramah pembaca awam (file cetak A3+ bolak-balik 300 DPI tersedia di `designs/print-ready/NOVE-AR_A3plus_Duplex_300dpi.pdf`).
-- **Akses Online (`Vercel`):** [https://nove-ar.vercel.app](https://nove-ar.vercel.app) — mendukung tautan langsung tiap kartu (`/smartphone`, `/touchscreen`, `/battery`, `/camera`, `/wireless`) maupun mode kamera AR (`/ar`).
+- **Kartu Cetak Figma & Ilustrasi Watercolor:** Gaya kertas *Warm Ivory* (`#FAF6EE`) berbingkai tembaga lengkung sudut (`#C4895A`), memadukan ilustrasi *clean watercolor* dengan bahasa Indonesia ramah pembaca awam, lengkap dengan kartu panduan jaringan Vercel/eduroam (file cetak A3+ bolak-balik lossless tersedia di `designs/print-ready/OVELIA-AR_A3plus_Duplex_400dpi.pdf`).
+- **Akses Online (`Vercel`):** [https://ovelia-ar.vercel.app](https://ovelia-ar.vercel.app) — mendukung tautan langsung tiap kartu (`/smartphone`, `/touchscreen`, `/battery`, `/camera`, `/wireless`) maupun mode kamera AR (`/ar`). (Gunakan kuota seluler / Wi-Fi non-eduroam karena eduroam memblokir IP Vercel.)
 - **Slider Bongkar Lapisan (`0%–100%`):** Menggeser susunan lapisan komponen secara perlahan dan kontinu.
 - **Animasi 3D (`Putar / Jeda`):** Menjalankan animasi bawaan tiap model `.glb` melalui `THREE.AnimationMixer`.
 - **Mode Tembus Pandang (*X-Ray Casing*):** Membuat bagian luar semi-transparan untuk mengamati komponen bagian dalam.

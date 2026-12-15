@@ -1,15 +1,15 @@
 /**
- * Konfigurasi 5 Kartu Flashcard Hardware Smartphone — nove.ar
+ * Konfigurasi 5 Kartu Flashcard Hardware Smartphone — ovelia.ar
  * Oleh Novelia Harlinda (NIM 24050530030)
  * Vektor explode dalam koordinat glTF (+Y Up, +Z menghadap penonton).
- * Bahasa disusun ramah awam agar mudah dipahami siapa saja.
+ * arRotX: Math.PI / 2 agar model berdiri tegak di atas kartu pada pelacakan AR (MindAR +Z normal).
  */
 export const CREATOR = {
   name: "Novelia Harlinda",
   nim: "24050530030",
-  brand: "nove.ar",
+  brand: "ovelia.ar",
   course: "Pembelajaran Hardware Smartphone",
-  defaultDomain: "https://nove-ar.vercel.app"
+  defaultDomain: "https://ovelia-ar.vercel.app"
 };
 
 export const CARDS = [
@@ -27,8 +27,8 @@ export const CARDS = [
     glb: "./models/CARD-01_smartphone.glb",
     markerImg: "./markers/CARD-01_smartphone.png",
     previewScale: 1.35,
-    arScale: 0.92,
-    arRotX: 0,
+    arScale: 0.90,
+    arRotX: Math.PI / 2,
     xrayNames: ["Part_Display_Panel", "Part_Back_Glass", "Shell_DisplayGlass", "Shell_BackGlass"],
     summary: "Di balik bodi tipisnya, layar, rangka, mesin utama, baterai, kumparan cas, dan kamera tersusun bertumpuk rapi seperti lapis kue.",
     parts: {
@@ -84,7 +84,7 @@ export const CARDS = [
     markerImg: "./markers/CARD-02_touchscreen.png",
     previewScale: 1.42,
     arScale: 0.95,
-    arRotX: 0,
+    arRotX: Math.PI / 2,
     xrayNames: ["Part_Cover_Glass", "Shell_CoverGlass"],
     summary: "Lapisan kaca beningnya membawa jaring halus yang langsung mendeteksi sentuhan jari, lalu jutaan titik warna menyala membentuk gambar.",
     parts: {
@@ -125,7 +125,7 @@ export const CARDS = [
     markerImg: "./markers/CARD-03_battery.png",
     previewScale: 1.42,
     arScale: 0.95,
-    arRotX: 0,
+    arRotX: Math.PI / 2,
     xrayNames: ["Part_Pouch_Casing", "Shell_PouchOuter"],
     summary: "Tempat menyimpan energi listrik agar HP menyala seharian, lengkap dengan pengaman otomatis supaya tidak panas atau kelebihan daya.",
     parts: {
@@ -165,8 +165,8 @@ export const CARDS = [
     glb: "./models/CARD-04_camera.glb",
     markerImg: "./markers/CARD-04_camera.png",
     previewScale: 1.38,
-    arScale: 0.94,
-    arRotX: 0,
+    arScale: 0.92,
+    arRotX: Math.PI / 2,
     xrayNames: ["Part_VCM_OIS_Actuator", "Shell_SteelCan"],
     summary: "Beberapa lensa bening bekerja memfokuskan cahaya dan meredam goyangan tangan agar foto tetap tajam sebelum direkam oleh sensor kamera.",
     parts: {
@@ -207,7 +207,7 @@ export const CARDS = [
     markerImg: "./markers/CARD-05_wireless.png",
     previewScale: 1.25,
     arScale: 0.88,
-    arRotX: -0.35,
+    arRotX: Math.PI / 2,
     xrayNames: ["Part_Qi_Tx_Charging_Pad", "Shell_TxPadTop", "Part_iPhone_Housing", "Shell_PhoneBackGlass", "Shell_PhoneScreenOLED"],
     summary: "Tatakan pengisi daya memancarkan gelombang magnet menembus kaca belakang iPhone Burgundy untuk menyalurkan listrik ke baterai secara aman.",
     parts: {

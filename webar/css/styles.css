@@ -74,14 +74,62 @@ input:focus-visible {
 .stage-wrap, #preview-container, #ar-container {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
 }
-#ar-container { display: none; }
+#ar-container {
+  display: none;
+  overflow: hidden;
+  background: #141210;
+}
+#ar-container > div { pointer-events: none !important; }
+#ar-container video { pointer-events: none; }
+#ar-container canvas { touch-action: none; }
 body.mode-ar #preview-container { display: none; }
 body.mode-ar #ar-container { display: block; }
 body.mode-ar { background: #141210; }
 body.mode-ar .archival-line { background: rgba(250, 246, 238, 0.35); }
 body.mode-ar .loop-glyph { border-color: rgba(250, 246, 238, 0.45); }
+
+/* 2:3 Calibration AR Viewfinder Reticle (Visible only while scanning) */
+.scan-reticle {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+body.mode-ar.is-scanning .scan-reticle { display: grid; }
+.reticle-frame {
+  position: relative;
+  width: min(56vw, 240px);
+  aspect-ratio: 2 / 3;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 12px;
+}
+.reticle-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: rgba(250, 246, 238, 0.85);
+  border-style: solid;
+  border-width: 0;
+}
+.reticle-corner.tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.reticle-corner.tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.reticle-corner.bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.reticle-corner.br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+.reticle-caption {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgba(250, 246, 238, 0.92);
+  background: rgba(20, 18, 16, 0.65);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
 
 body.mode-preview .ar-only { display: none !important; }
 body.mode-ar .preview-only { display: none !important; }
@@ -342,7 +390,15 @@ body.mode-ar .preview-only { display: none !important; }
   text-align: right;
 }
 .adjust-grid input[type="range"] { accent-color: var(--accent); }
+.preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.preset-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
 .adjust-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.guide-list .network-note {
+  background: color-mix(in srgb, var(--accent) 8%, var(--ivory));
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  padding: 9px 11px;
+  border-radius: 8px;
+}
 .mini-btn {
   border: 1px solid var(--rule-strong);
   background: var(--ivory);

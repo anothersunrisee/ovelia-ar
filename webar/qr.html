@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nove.ar · Generator QR Kartu Belakang</title>
+  <title>ovelia.ar · Generator QR Kartu Belakang</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FAF6EE'/><rect x='4' y='4' width='24' height='24' rx='4' stroke='%23C4895A' stroke-width='1.5' fill='none'/><rect x='11' y='8' width='10' height='16' rx='2' stroke='%2388293D' stroke-width='1.8' fill='none'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,7 +37,7 @@
 <body>
   <header>
     <div>
-      <h1>nove<em>.ar</em> · Generator QR Spesimen</h1>
+      <h1>ovelia<em>.ar</em> · Generator QR Spesimen</h1>
       <p class="sub">Ekspor QR Code 600×600 bertinta espresso pekat dengan rute pendek tiap kartu.</p>
     </div>
     <a class="nav-btn" href="./index.html">Kembali ke 3D Lab</a>
@@ -47,7 +47,7 @@
     <div class="qr-box"><canvas id="qr-canvas" width="600" height="600"></canvas></div>
     <div>
       <label for="url-input">URL TARGET KARTU</label>
-      <input id="url-input" type="url" value="https://nove-ar.vercel.app/smartphone" />
+      <input id="url-input" type="url" value="https://ovelia-ar.vercel.app/smartphone" />
       <div class="pills" id="preset-pills"></div>
       <button class="btn-dl" id="btn-dl" type="button">Download QR PNG (600×600)</button>
       <div class="credit" id="credit-line"></div>
@@ -111,7 +111,7 @@
     document.getElementById('btn-dl').addEventListener('click', () => {
       const slug = input.value.replace(/^https?:\/\/[^/]+\/?/, '').replace(/[^a-z0-9_-]/gi, '') || 'index';
       const a = document.createElement('a');
-      a.download = `novear-qr-${slug}.png`;
+      a.download = `ovelia-ar-qr-${slug}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     });

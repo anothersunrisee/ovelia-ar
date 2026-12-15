@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>nove.ar · Galeri 3D &amp; WebAR Hardware Smartphone</title>
+  <title>ovelia.ar · Galeri 3D &amp; WebAR Hardware Smartphone</title>
   <meta name="theme-color" content="#FAF6EE" />
   <base href="/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FAF6EE'/><rect x='4' y='4' width='24' height='24' rx='4' stroke='%23C4895A' stroke-width='1.5' fill='none'/><rect x='11' y='8' width='10' height='16' rx='2' stroke='%2388293D' stroke-width='1.8' fill='none'/></svg>" />
@@ -40,8 +40,8 @@
   <!-- Editorial Top Header Strip -->
   <header class="lab-topbar">
     <div class="lab-brand-cluster">
-      <a class="lab-logo" href="./index.html" aria-label="Beranda nove.ar">
-        <span class="logo-text">nove<span class="logo-accent">.ar</span></span>
+      <a class="lab-logo" href="./index.html" aria-label="Beranda ovelia.ar">
+        <span class="logo-text">ovelia<span class="logo-accent">.ar</span></span>
       </a>
       <span class="topbar-sep" aria-hidden="true"></span>
       <div class="specimen-readout">
@@ -70,6 +70,15 @@
   <main class="stage-wrap">
     <div id="preview-container" aria-label="Kanvas 3D Interaktif Hardware Smartphone"></div>
     <div id="ar-container" aria-label="Kamera Scan WebAR"></div>
+    <div class="scan-reticle" id="scan-reticle" aria-hidden="true">
+      <div class="reticle-frame">
+        <span class="reticle-corner tl"></span>
+        <span class="reticle-corner tr"></span>
+        <span class="reticle-corner bl"></span>
+        <span class="reticle-corner br"></span>
+        <span class="reticle-caption">Arahkan ke sisi depan kartu 01–05</span>
+      </div>
+    </div>
   </main>
 
   <!-- Loading / Tracking Status Sheet -->
@@ -96,10 +105,14 @@
       <span>Kalibrasi Posisi AR</span>
       <button class="insp-close" id="btn-close-adjust" type="button" aria-label="Tutup kalibrasi AR">×</button>
     </div>
+    <div class="preset-row" role="group" aria-label="Posisi Kartu">
+      <button class="mini-btn preset-btn active" id="btn-preset-desk" type="button">Kartu di Meja</button>
+      <button class="mini-btn preset-btn" id="btn-preset-upright" type="button">Kartu Tegak</button>
+    </div>
     <div class="adjust-grid">
-      <label><span>Skala</span><strong id="val-ar-scale">1.00×</strong><input id="range-ar-scale" type="range" min="0.45" max="2.10" step="0.05" value="1.00" /></label>
-      <label><span>Kemiringan</span><strong id="val-ar-tilt">0°</strong><input id="range-ar-tilt" type="range" min="-90" max="60" step="5" value="0" /></label>
-      <label><span>Ketinggian</span><strong id="val-ar-lift">0.00</strong><input id="range-ar-lift" type="range" min="-0.30" max="0.60" step="0.05" value="0.00" /></label>
+      <label><span>Skala</span><strong id="val-ar-scale">1.00×</strong><input id="range-ar-scale" type="range" min="0.45" max="2.20" step="0.05" value="1.00" /></label>
+      <label><span>Kemiringan</span><strong id="val-ar-tilt">0°</strong><input id="range-ar-tilt" type="range" min="-90" max="70" step="2" value="0" /></label>
+      <label><span>Ketinggian</span><strong id="val-ar-lift">+0.00</strong><input id="range-ar-lift" type="range" min="-0.30" max="0.65" step="0.05" value="0.00" /></label>
     </div>
     <div class="adjust-actions">
       <button class="mini-btn" id="btn-ar-autospin" type="button">Auto-Putar</button>
@@ -138,7 +151,7 @@
         <button class="switch-btn is-active" id="btn-anim-toggle" type="button" aria-pressed="true">Animasi: ON</button>
         <button class="switch-btn" id="btn-xray-toggle" type="button" aria-pressed="false">X-Ray Casing</button>
         <button class="switch-btn preview-only" id="btn-preview-spin" type="button" aria-pressed="false">Putar</button>
-        <button class="switch-btn ar-only" id="btn-ar-adjust" type="button" hidden>Atur AR</button>
+        <button class="switch-btn ar-only" id="btn-ar-adjust" type="button">Atur AR</button>
         <button class="switch-btn" id="btn-reset-view" type="button">Reset</button>
       </div>
     </div>
@@ -156,15 +169,15 @@
       <div class="modal-head">
         <div>
           <h2 id="guide-title">Panduan Pengamatan 3D &amp; WebAR</h2>
-          <span class="insp-meta">Spesimen Hardware Smartphone · nove.ar</span>
+          <span class="insp-meta">Spesimen Hardware Smartphone · ovelia.ar</span>
         </div>
         <button class="insp-close" id="btn-close-guide" type="button" aria-label="Tutup panduan">×</button>
       </div>
       <ul class="guide-list">
         <li><strong>Geser Slider Bongkar Lapisan (0% s.d. 100%):</strong> Pisahkan lapisan kaca, layar, baterai, kamera penstabil, dan kumparan cas tanpa kabel satu per satu.</li>
-        <li><strong>Animasi Terintegrasi:</strong> Amati pancaran gelombang pengisian baterai tanpa kabel, gerak fokus kamera, dan aliran listrik baterai secara langsung.</li>
-        <li><strong>Mode Tembus Pandang (X-Ray):</strong> Ubah penutup luar menjadi bening untuk melihat komponen di bagian dalam.</li>
-        <li><strong>Scan AR Kamera:</strong> Buka menu <em>Scan AR</em> atau pindai QR di balik kartu cetak untuk memunculkan model 3D langsung di atas kartu fisik.</li>
+        <li><strong>Animasi &amp; Mode Tembus Pandang (X-Ray):</strong> Amati pancaran gelombang magnet cas nirkabel, gerak fokus lensa, serta komponen tersembunyi di bagian dalam.</li>
+        <li><strong>Scan AR Kamera (Mengikuti Kartu):</strong> Buka <em>Scan AR</em> atau pindai QR di balik kartu agar model 3D langsung menempel &amp; mengikuti gerak kartu fisik. Gunakan menu <em>Atur AR</em> atau <em>Kunci 3D</em> bila perlu.</li>
+        <li class="network-note"><strong>Catatan Akses Jaringan (Vercel &amp; Eduroam):</strong> WebAR ini di-deploy mandiri (<em>self-deploy</em>) di Vercel. Wi-Fi kampus <strong>eduroam</strong> memblokir IP Vercel sehingga halaman tidak dapat diakses—gunakan kuota seluler (4G/5G), hotspot HP, atau Wi-Fi di luar eduroam.</li>
       </ul>
       <div class="modal-footer">
         <button class="primary-cta" id="btn-start-lab" type="button">Mulai Pengamatan</button>

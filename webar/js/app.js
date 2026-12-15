@@ -45,6 +45,8 @@ const btnClosePart = document.getElementById('btn-close-part');
 
 const arAdjustDrawer = document.getElementById('ar-adjust-drawer');
 const btnCloseAdjust = document.getElementById('btn-close-adjust');
+const btnPresetDesk = document.getElementById('btn-preset-desk');
+const btnPresetUpright = document.getElementById('btn-preset-upright');
 const rangeArScale = document.getElementById('range-ar-scale');
 const valArScale = document.getElementById('val-ar-scale');
 const rangeArTilt = document.getElementById('range-ar-tilt');
@@ -101,7 +103,7 @@ function hideBanner() {
 function setGuideOpen(open) {
   onboardingBackdrop.hidden = !open;
   if (!open) {
-    try { sessionStorage.setItem('novear_onboarded', '1'); } catch {}
+    try { sessionStorage.setItem('ovelia_onboarded', '1'); } catch {}
   }
 }
 
@@ -521,13 +523,67 @@ function previewLoop() {
 }
 previewLoop();
 
-// ---------- MindAR Camera Mode ----------
+// ---------- MindAR Camera Mode (Assemblr-style Tracking & Transform) ----------
 async function checkTargetsExists() {
   try {
     const res = await fetch('./markers/targets.mind', { method: 'HEAD' });
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+async function detectCameras() {
+  if (!navigator.mediaDevices?.enumerateDevices) return [];
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    availableVideoDevices = devices.filter((d) => d.kind === 'videoinput');
+    updateCameraButtonLabel();
+    return availableVideoDevices;
+  } catch {
+    return [];
+  }
+}
+
+function getPreferredCameraIds() {
+  let userDeviceId = null;
+  let environmentDeviceId = null;
+  const realCams = availableVideoDevices.filter(
+    (d) => !/(obs|virtual|snap|broadcast|ndi)/i.test(d.label || '')
+  );
+  const pool = realCams.length > 0 ? realCams : availableVideoDevices;
+  for (const dev of pool) {
+    const label = (dev.label || '').toLowerCase();
+    if (!environmentDeviceId && /(back|rear|environment)/.test(label)) {
+      environmentDeviceId = dev.deviceId;
+    } else if (!userDeviceId && /(front|user|facetime|integrated|webcam|hd camera|usb)/.test(label)) {
+      userDeviceId = dev.deviceId;
+    }
+  }
+  if (!environmentDeviceId && realCams.length > 0) {
+    environmentDeviceId = realCams[0].deviceId;
+  }
+  if (availableVideoDevices.length > 0 && selectedVideoDeviceIdx >= 0) {
+    const chosenId = availableVideoDevices[selectedVideoDeviceIdx]?.deviceId;
+    if (arPreferUserCam) userDeviceId = chosenId || userDeviceId;
+    else environmentDeviceId = chosenId || environmentDeviceId;
+  }
+  return { userDeviceId, environmentDeviceId };
+}
+
+function updateCameraButtonLabel(activeTrack = null) {
+  const lbl = (activeTrack?.label || '').toLowerCase();
+  if (availableVideoDevices.length <= 1) {
+    btnArCameraLabel.textContent = arPreferUserCam ? 'Kamera Depan' : 'Kamera';
+    return;
+  }
+  if (/(back|rear|environment)/.test(lbl)) {
+    btnArCameraLabel.textContent = `Belakang (${selectedVideoDeviceIdx + 1}/${availableVideoDevices.length})`;
+  } else if (/(front|user|facetime|integrated|webcam)/.test(lbl)) {
+    btnArCameraLabel.textContent = `Depan (${selectedVideoDeviceIdx + 1}/${availableVideoDevices.length})`;
+  } else {
+    const idx = selectedVideoDeviceIdx >= 0 ? selectedVideoDeviceIdx + 1 : 1;
+    btnArCameraLabel.textContent = `Kamera ${idx}/${availableVideoDevices.length}`;
   }
 }
 
@@ -540,7 +596,7 @@ function applyArTransformToRig(rig) {
     const tiltRad = (arTiltDeg * Math.PI) / 180;
     rig.root.scale.setScalar(arUserScale);
     rig.pivotGroup.position.set(0, 0, arLift);
-    rig.pivotGroup.rotation.set(rig.userPitch + tiltRad, rig.userYaw, 0);
+    rig.pivotGroup.rotation.set(rig.userPitch + tiltRad, 0, rig.userYaw);
   }
 }
 
@@ -551,6 +607,8 @@ function syncArAdjustUI() {
   valArTilt.textContent = `${Math.round(arTiltDeg)}°`;
   rangeArLift.value = arLift.toFixed(2);
   valArLift.textContent = arLift >= 0 ? `+${arLift.toFixed(2)}` : arLift.toFixed(2);
+  btnPresetDesk?.classList.toggle('active', Math.abs(arTiltDeg) <= 15);
+  btnPresetUpright?.classList.toggle('active', arTiltDeg <= -40);
   btnArAutospin.classList.toggle('is-active', arAutoSpin);
   btnArPin.disabled = !(arTrackedOnce || isArPinned);
   btnArPin.classList.toggle('is-active', isArPinned);
@@ -573,8 +631,9 @@ function pinActiveAR() {
   rig.root.rotation.set(0, 0, 0);
   rig.root.scale.setScalar(arUserScale * 0.72);
   isArPinned = true;
+  body.classList.remove('is-scanning');
   syncArAdjustUI();
-  showBanner(`${rig.cardDef.title} dikunci di layar.`, true);
+  showBanner(`${rig.cardDef.title} dikunci di layar — seret putar & cubit untuk skala.`, true);
 }
 
 function unpinActiveAR() {
@@ -583,17 +642,19 @@ function unpinActiveAR() {
   if (rig && rig.pivotGroup) {
     rig.pivotGroup.add(rig.root);
     rig.root.position.set(0, 0, 0);
-    rig.root.rotation.set(rig.cardDef.arRotX || 0, 0, 0);
+    rig.root.rotation.set(rig.cardDef.arRotX ?? Math.PI / 2, 0, 0);
     applyArTransformToRig(rig);
   }
   if (arPinPivot) arPinPivot.visible = false;
   isArPinned = false;
+  if (!arCurrentlyTracked && currentMode === 'ar') body.classList.add('is-scanning');
   syncArAdjustUI();
   hideBanner();
 }
 
 function destroyAR() {
   unpinActiveAR();
+  body.classList.remove('is-scanning');
   if (arTapCleanup) { arTapCleanup(); arTapCleanup = null; }
   if (mindarThree) {
     try { mindarThree.renderer.setAnimationLoop(null); } catch {}
@@ -615,7 +676,7 @@ async function startARSession() {
   const nonce = ++arBootNonce;
   if (arStarted) return;
 
-  if (!window.isSecureContext) {
+  if (!window.isSecureContext && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
     showBanner('Kamera AR memerlukan HTTPS / localhost. Beralih ke 3D Lab...');
     switchMode('preview', activeCardIndex);
     return;
@@ -630,21 +691,46 @@ async function startARSession() {
 
   showBanner('Menyiapkan kamera & 5 model beranimasi...');
   try {
-    const devs = navigator.mediaDevices?.enumerateDevices
-      ? (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput')
-      : [];
-    availableVideoDevices = devs;
-    if (devs.length > 0 && selectedVideoDeviceIdx < 0) selectedVideoDeviceIdx = 0;
+    await detectCameras();
+    const { userDeviceId, environmentDeviceId } = getPreferredCameraIds();
 
-    mindarThree = new MindARThree({
-      container: arContainer,
-      imageTargetSrc: './markers/targets.mind',
-      maxTrack: 1,
-      uiScanning: 'no',
-      uiLoading: 'no',
-      filterMinCF: 0.0005,
-      filterBeta: 0.008
-    });
+    // Wait a layout tick so #ar-container has non-zero bounds before MindAR computes projection
+    await new Promise((r) => requestAnimationFrame(r));
+    if (nonce !== arBootNonce || currentMode !== 'ar') return;
+
+    // Intercept MindAR's internal unguarded resize listener
+    let mindarInternalResize = null;
+    const origWinAdd = window.addEventListener.bind(window);
+    window.addEventListener = function(type, listener, options) {
+      if (type === 'resize') {
+        mindarInternalResize = listener;
+        return;
+      }
+      return origWinAdd(type, listener, options);
+    };
+    try {
+      mindarThree = new MindARThree({
+        container: arContainer,
+        imageTargetSrc: './markers/targets.mind',
+        maxTrack: 1,
+        uiScanning: 'no',
+        uiLoading: 'no',
+        uiError: 'no',
+        filterMinCF: 0.0005,
+        filterBeta: 150,
+        warmupTolerance: 2,
+        missTolerance: 10,
+        userDeviceId: userDeviceId || undefined,
+        environmentDeviceId: environmentDeviceId || undefined
+      });
+    } finally {
+      delete window.addEventListener;
+    }
+    mindarThree._internalResizeFn = mindarInternalResize;
+    mindarThree.shouldFaceUser = arPreferUserCam;
+    if (mindarThree.cssRenderer?.domElement) {
+      mindarThree.cssRenderer.domElement.style.pointerEvents = 'none';
+    }
 
     const { renderer, scene, camera } = mindarThree;
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -653,8 +739,8 @@ async function startARSession() {
 
     const arPmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = arPmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x0f172a, 0.9));
-    const dl = new THREE.DirectionalLight(0xffffff, 1.35);
+    scene.add(new THREE.HemisphereLight(0xfaf6ee, 0x3d3730, 0.92));
+    const dl = new THREE.DirectionalLight(0xfffdf8, 1.38);
     dl.position.set(1.5, 2.5, 2.5);
     scene.add(dl);
 
@@ -665,7 +751,7 @@ async function startARSession() {
         const rig = prepareCardRig(gltf, cardDef, cardDef.arScale);
         const pivotGroup = new THREE.Group();
         pivotGroup.rotation.set(0, 0, 0);
-        rig.root.rotation.set(cardDef.arRotX || 0, 0, 0);
+        rig.root.rotation.set(cardDef.arRotX ?? Math.PI / 2, 0, 0);
         pivotGroup.add(rig.root);
         anchor.group.add(pivotGroup);
 
@@ -678,15 +764,22 @@ async function startARSession() {
         anchor.onTargetFound = () => {
           arTrackedOnce = true;
           arCurrentlyTracked = true;
+          body.classList.remove('is-scanning');
+          syncArAdjustUI();
           if (!isArPinned) {
             syncActiveCardUI(idx);
             applyArTransformToRig(rig);
-            showBanner(`Terdeteksi: ${cardDef.title} — geser slider atau sentuh part.`, true);
+            showBanner(`Terdeteksi: ${cardDef.title} — gerakkan kartu atau geser Bongkar Lapisan.`, true);
           }
         };
         anchor.onTargetLost = () => {
-          arCurrentlyTracked = false;
-          if (!isArPinned) showBanner('Arahkan kamera ke sisi depan flashcard nove.ar...');
+          if (activeCardIndex === idx) {
+            arCurrentlyTracked = false;
+            if (!isArPinned) {
+              body.classList.add('is-scanning');
+              showBanner('Arahkan kamera ke sisi depan flashcard ovelia.ar...');
+            }
+          }
         };
       })
     );
@@ -713,12 +806,12 @@ async function startARSession() {
         }
       },
       (deltaY) => {
-        arUserScale = Math.max(0.45, Math.min(2.1, arUserScale * (deltaY < 0 ? 1.07 : 0.93)));
+        arUserScale = Math.max(0.45, Math.min(2.2, arUserScale * (deltaY < 0 ? 1.07 : 0.93)));
         applyArTransformToRig(arRigs.get(activeCardIndex));
         syncArAdjustUI();
       },
       (ratio) => {
-        arUserScale = Math.max(0.45, Math.min(2.1, arUserScale * ratio));
+        arUserScale = Math.max(0.45, Math.min(2.2, arUserScale * ratio));
         applyArTransformToRig(arRigs.get(activeCardIndex));
         syncArAdjustUI();
       }
@@ -729,9 +822,27 @@ async function startARSession() {
       destroyAR();
       return;
     }
+
+    const vid = mindarThree.video || arContainer.querySelector('video');
+    if (vid) {
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.play().catch(() => {});
+    }
+    await detectCameras();
+    const activeTrack = vid?.srcObject?.getVideoTracks?.()?.[0] || null;
+    const activeId = activeTrack?.getSettings?.()?.deviceId;
+    if (activeId && availableVideoDevices.length > 0) {
+      const fIdx = availableVideoDevices.findIndex((d) => d.deviceId === activeId);
+      if (fIdx >= 0) selectedVideoDeviceIdx = fIdx;
+    }
+    updateCameraButtonLabel(activeTrack);
+    try { mindarThree.resize(); } catch {}
+
     arStarted = true;
+    if (!isArPinned && !arCurrentlyTracked) body.classList.add('is-scanning');
     syncArAdjustUI();
-    showBanner(`Kamera aktif · Siap memindai ${CARDS[activeCardIndex].title}`, true);
+    showBanner(`Kamera aktif · Arahkan ke sisi depan kartu ${CARDS[activeCardIndex].title}`, true);
 
     const arClock = new THREE.Clock();
     renderer.setAnimationLoop(() => {
@@ -740,7 +851,7 @@ async function startARSession() {
       for (const rig of arRigs.values()) {
         if (rig === activeRig || rig.anchor?.group?.visible) {
           stepRigPhysicsAndAnim(rig, dt);
-          if (arAutoSpin && !isArPinned && rig.pivotGroup) {
+          if (arAutoSpin && !isArPinned && rig.pivotGroup && (rig.anchor?.group?.visible || arCurrentlyTracked)) {
             rig.userYaw += dt * 0.5;
             applyArTransformToRig(rig);
           }
@@ -749,11 +860,24 @@ async function startARSession() {
       renderer.render(scene, camera);
     });
   } catch (err) {
-    console.error('AR failed:', err);
+    const errLabel = err?.name || err?.message || 'CameraUnavailable';
+    console.warn(`AR standby (${errLabel}) — switching to 3D Lab fallback.`);
     destroyAR();
-    showBanner(`Izin kamera ditolak / kamera tidak tersedia — membuka 3D Lab ${CARDS[activeCardIndex].title}.`);
+    showBanner(`Kamera tidak tersedia / belum diizinkan — membuka 3D Lab ${CARDS[activeCardIndex].title}.`);
     switchMode('preview', activeCardIndex);
   }
+}
+
+async function switchARCamera() {
+  if (currentMode !== 'ar') return;
+  await detectCameras();
+  if (availableVideoDevices.length > 1) {
+    selectedVideoDeviceIdx = selectedVideoDeviceIdx < 0 ? 1 : (selectedVideoDeviceIdx + 1) % availableVideoDevices.length;
+  }
+  arPreferUserCam = !arPreferUserCam;
+  destroyAR();
+  await new Promise((r) => setTimeout(r, 140));
+  startARSession();
 }
 
 function switchMode(mode, cardIdxOverride = null) {
@@ -842,6 +966,17 @@ btnArAutospin.addEventListener('click', () => {
   arAutoSpin = !arAutoSpin;
   syncArAdjustUI();
 });
+btnPresetDesk?.addEventListener('click', () => {
+  arTiltDeg = 0;
+  for (const r of arRigs.values()) applyArTransformToRig(r);
+  syncArAdjustUI();
+});
+btnPresetUpright?.addEventListener('click', () => {
+  arTiltDeg = -58;
+  for (const r of arRigs.values()) applyArTransformToRig(r);
+  syncArAdjustUI();
+});
+btnArCamera.addEventListener('click', () => switchARCamera());
 btnArPin.addEventListener('click', () => (isArPinned ? unpinActiveAR() : pinActiveAR()));
 btnArReset.addEventListener('click', () => {
   arUserScale = 1.0;
@@ -858,6 +993,15 @@ window.addEventListener('resize', () => {
   previewCam.aspect = window.innerWidth / window.innerHeight;
   previewCam.updateProjectionMatrix();
   previewRenderer.setSize(window.innerWidth, window.innerHeight);
+  if (currentMode === 'ar' && mindarThree?.controller && arStarted) {
+    try { mindarThree.resize(); } catch {}
+  }
+});
+
+window.addEventListener('orientationchange', () => {
+  if (currentMode === 'ar' && mindarThree?.controller && arStarted) {
+    setTimeout(() => { try { mindarThree.resize(); } catch {} }, 220);
+  }
 });
 
 // ---------- Vanity URL Boot & Routing ----------
@@ -904,7 +1048,7 @@ syncXrayUI();
 syncActiveCardUI(bootCardIdx);
 
 let onboarded = false;
-try { onboarded = sessionStorage.getItem('novear_onboarded') === '1'; } catch {}
+try { onboarded = sessionStorage.getItem('ovelia_onboarded') === '1'; } catch {}
 
 if (bootMode === 'ar') {
   setGuideOpen(false);
